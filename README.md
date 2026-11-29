@@ -4,6 +4,8 @@
 
 > 一个游戏内创作器：选图 → 定占格 → 定价与标签 → 保存，物品立刻能在游戏里出现、售卖、掉落、打包分享。
 
+Steam 创意工坊：<https://steamcommunity.com/sharedfiles/filedetails/?id=3847886258>
+
 许可证：**GNU GPL v3.0**（见 [LICENSE](LICENSE)）；第三方与源码说明见 [NOTICE.md](NOTICE.md)。
 
 ---
