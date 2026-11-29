@@ -178,6 +178,12 @@ namespace MaoBingForge
         static int _prefetch;
 
         /// <summary>分帧预取元数据：每帧处理 n 件（名字 / tag / 价格）。</summary>
+        /// <summary>预取是否已经走完全部物品。</summary>
+        internal static bool PrefetchDone
+        {
+            get { var all = _all; return all == null || _prefetch >= all.Count; }
+        }
+
         internal static void PrefetchStep(int n)
         {
             var all = _all;

@@ -299,11 +299,43 @@ namespace MaoBingForge
             {
                 var ui = CustomUIManager.Instance;
                 if (ui == null) return;
-                if (ui.IsOpen(WindowId)) { ui.CloseWindow(WindowId); return; }
+                if (ui.IsOpen(WindowId)) { CloseWindowNow(ui); return; }
                 RequestOpen();
             }
             catch (Exception ex) { ModEntry.Log?.Warning("[MaoBingForge] toggle failed: " + ex.Message); }
         }
+
+        /// <summary>窗口当前是否打开（prefetch 与图标队列都要看这个，关掉就别干活）。</summary>
+        internal static bool IsOpen
+        {
+            get
+            {
+                try
+                {
+                    var ui = CustomUIManager.Instance;
+                    return ui != null && ui.IsOpen(WindowId);
+                }
+                catch { return false; }
+            }
+        }
+
+        /// <summary>关闭窗口：顺手把贴图缓存清掉，并把 Resources.UnloadUnusedAssets 推到下一帧之后。</summary>
+        internal static void CloseWindowNow(CustomUIManager ui)
+        {
+            try { ui.CloseWindow(WindowId); } catch { }
+            IconQueue.Clear();
+            AfterClose();
+        }
+
+        static void AfterClose()
+        {
+            try { MbfItems.ClearFittedSprites(); } catch { }
+            try { MbfItems.ClearPreviewSprites(); } catch { }
+            try { MbfItems.TrimIconCache(160); } catch { }
+            _unloadAt = Time.frameCount + 2;      // 不在 UI 回调里做重活
+        }
+
+        static int _unloadAt = -1;
 
         static int _pendingFrame = -1;
 
@@ -316,6 +348,13 @@ namespace MaoBingForge
         /// <summary>由 MbfGridPump 每帧调用。</summary>
         internal static void TickPending()
         {
+            // 关闭窗口两帧后统一释放一次未引用资源（贴图缓存已清，这时 Unload 才真的有用）
+            if (_unloadAt >= 0 && Time.frameCount >= _unloadAt)
+            {
+                _unloadAt = -1;
+                try { Resources.UnloadUnusedAssets(); } catch { }
+            }
+
             if (_pendingFrame < 0 || Time.frameCount < _pendingFrame) return;
             _pendingFrame = -1;
             Open();
@@ -802,8 +841,18 @@ namespace MaoBingForge
         MbfNpcHub.TickScrollRestore();     // 自定义 NPC 面板同理
         MbfText.Tick();                     // 翻译 csv 改了就重载（不用重启）
 
-                // ① 后台预取名字 / tag / 价格（每帧 24 件，不阻塞打开窗口）
-                MbfRegistry.PrefetchStep(24);
+                // ① 后台预取名字 / tag / 价格：**只在窗口打开时**做，且按 2ms 时间预算
+                //    （以前固定 24 件/帧且不判窗口，2392 件物品会把关闭后的帧率一直拖住）
+                if (MbfWindow.IsOpen)
+                {
+                    float t0 = Time.realtimeSinceStartup;
+                    int guard = 0;
+                    while (guard++ < 64 && !MbfRegistry.PrefetchDone)
+                    {
+                        MbfRegistry.PrefetchStep(1);
+                        if (Time.realtimeSinceStartup - t0 >= 0.002f) break;
+                    }
+                }
 
                 if (MbfWindow.IconQueue.Count == 0) return;
                 var window = CustomUIManager.Instance?.GetWindow(MbfWindow.WindowId);

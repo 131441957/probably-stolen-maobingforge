@@ -744,6 +744,46 @@ namespace MaoBingForge
 
         internal static void ClearFittedSprites() { try { _fitted.Clear(); } catch { } }
 
+        /// <summary>清掉「原始文件预览」缓存（这些贴图是我们自己造的，要连纹理一起销毁）。</summary>
+        internal static void ClearPreviewSprites()
+        {
+            try
+            {
+                foreach (var kv in _previews)
+                {
+                    var spr = kv.Value;
+                    if (spr == null) continue;
+                    try { if (spr.texture != null) UnityEngine.Object.Destroy(spr.texture); } catch { }
+                    try { UnityEngine.Object.Destroy(spr); } catch { }
+                }
+                _previews.Clear();
+            }
+            catch { }
+        }
+
+        /// <summary>图标缓存只保留最近使用的 keep 条（超出部分连纹理销毁），避免开关窗口越攒越多。</summary>
+        internal static void TrimIconCache(int keep)
+        {
+            try
+            {
+                if (_iconCache.Count <= keep) return;
+                int drop = _iconCache.Count - keep;
+                var keys = new List<string>(_iconCache.Keys);
+                for (int i = 0; i < drop && i < keys.Count; i++)
+                {
+                    var spr = _iconCache[keys[i]];
+                    if (spr != null)
+                    {
+                        try { if (spr.texture != null) UnityEngine.Object.Destroy(spr.texture); } catch { }
+                        try { UnityEngine.Object.Destroy(spr); } catch { }
+                    }
+                    _iconCache.Remove(keys[i]);
+                    _iconSig.Remove(keys[i]);
+                }
+            }
+            catch { }
+        }
+
         /// <summary>
         /// 把 `ItemImages/文件名` 的原图铺满 cellsW×cellsH 格（每格 gridSize 像素）并做成 Sprite。
         /// 用途：水培箱里「生长中」的图——游戏的 ItemSpriteModifier 按原始像素尺寸绘制，
