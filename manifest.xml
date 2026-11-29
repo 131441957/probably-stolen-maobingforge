@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   MaoBingForge（小毛病工坊）— 游戏内内容创作器
-  <GameVersions> 按官方 ModdingGuide 写游戏版本号（1.0.0 覆盖 1.0.0.x 全部修订版）；不要写商店标签（如 100-Rev13）。
+  <GameVersions> 游戏处于 1.0 之前时，无论实际版本是什么都报 0.46D；1.0 之前的老写法（0.46D）本身不参与着色、也不会触发警告，所以这里同时保留 0.46D 与 1.0.0：老版本不标红，将来 1.0.x 直接变绿。
   <Capabilities>files：读写玩家物品图与自定义物品数据（File.Exists/ReadAllBytes/WriteAllBytes）。
   注意：Process.Start 属 process-start 硬拒规则，本模组绝不能出现。
 -->
@@ -9,10 +9,11 @@
   <ID>wio.maobing_forge</ID>
   <Name>MaoBingForge 小毛病工坊</Name>
   <Author>小毛病</Author>
-  <ModVersion>0.1.0</ModVersion>
+  <ModVersion>0.1.1</ModVersion>
   <Description>在游戏内造物品：选图、定占格、填价格与标签，造出来的东西能卖、能进掉落、能打包分享；也能浏览并禁用原版或其他模组的物品。默认按 F9 打开创作器（可在本模组设置里改成其他按键）。
     / Make items in-game: pick art, set grid size, price and tags; your items can be sold, added to loot tables and exported to share. You can also browse and disable vanilla / other mods' items. F9 opens the forge by default (remappable in this mod's settings).</Description>
   <GameVersions>
+    <Version>0.46D</Version>
     <Version>1.0.0</Version>
   </GameVersions>
   <Prerequisites />
