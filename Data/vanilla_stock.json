@@ -1,0 +1,240 @@
+{
+  "version": 1,
+  "stock": {
+    "junker": [
+      "scrap_metal",
+      "common_electronic",
+      "nuts_metal",
+      "wire",
+      "printer_plastic",
+      "wine_bottle"
+    ],
+    "junker2": [
+      "scrap_metal",
+      "common_electronic",
+      "wire"
+    ],
+    "farmer_standard": [
+      "wine_berry",
+      "nutrifruit"
+    ],
+    "inventor": [
+      "machine_bay_ext",
+      "storage_bay_large",
+      "energy_credit_breeder",
+      "energy_credit_dis",
+      "current_converter",
+      "crypto_module_cmd",
+      "crypto_module_eng",
+      "crypto_module_med",
+      "crypto_module_sec",
+      "crypto_module_ser",
+      "module_bay_expansion_kit",
+      "module_extractor_advanced",
+      "advanced_flux_agent",
+      "turbo_booster_adv",
+      "satchel",
+      "backpack_large",
+      "backpack_medium",
+      "backpack_small",
+      "storage_bay",
+      "machine_bay",
+      "recharger",
+      "smuggler_bay",
+      "fridge",
+      "desequencer",
+      "blank_keycard",
+      "powerblock",
+      "alarm_module_transmitter",
+      "furnace_module_blast",
+      "furnace_module_junk",
+      "storage_bay_expansion_kit",
+      "uv_filter",
+      "water_tank",
+      "farm_module_nutrifruit",
+      "farm_module_dream_cap",
+      "farm_module_kotton_loom",
+      "farm_module_nightmare_cap",
+      "farm_module_fillerweed_production",
+      "farm_module_hydroreed_filter",
+      "farm_module_smuggler",
+      "chem_module",
+      "plant_dna_disk",
+      "dna_manipulator_module_stabilizer",
+      "dna_manipulator_module_positive_filter",
+      "dna_manipulator_module_negative_filter",
+      "dna_manipulator_module_precision",
+      "wine_yeast_infinite",
+      "mouse_trap"
+    ],
+    "inventorStorage": [
+      "storage_bay_large",
+      "machine_bay_ext"
+    ],
+    "shadyPharma": [
+      "topical_bandage_item",
+      "pink_injector"
+    ],
+    "lowerLevelChemist": [
+      "dream_dust",
+      "salve",
+      "caffeine_pill"
+    ],
+    "miner": [
+      "common_ore"
+    ],
+    "scavGeneral": [
+      "processed_cheese",
+      "kitchen_knife",
+      "combat_knife",
+      "box_cutter",
+      "kitchen_cleaver",
+      "pipe_weapon",
+      "hatchet",
+      "screwdriver",
+      "welder",
+      "crowbar",
+      "wire_cutter",
+      "printer_plastic",
+      "water_ration_small",
+      "kotton_fabric",
+      "pink_injector",
+      "flux_agent",
+      "common_electronic",
+      "wire",
+      "toilet_paper",
+      "toothpaste",
+      "shampoo",
+      "birth_control_pill",
+      "box_tampon",
+      "kotton_seed",
+      "bloomberry_seed",
+      "water_pitcher",
+      "nudka",
+      "common_medical",
+      "common_chemical",
+      "scratcher",
+      "system_module_corrupt",
+      "system_module_ruined",
+      "module_extractor",
+      "pure_white_injector",
+      "rubbing_alcohol",
+      "smelling_salt",
+      "hemostatic_bandage_item",
+      "surgery_tool",
+      "wine_bottle",
+      "wine_yeast",
+      "nutrifruit"
+    ],
+    "scavInspectable": [
+      "nutrifruit"
+    ],
+    "thief": [
+      "bottled_water_premium",
+      "skincare_cream",
+      "neuroactive_perfume",
+      "pheromone_perfume",
+      "turbo_booster_adv",
+      "cmd_keycard",
+      "scratcher_stack",
+      "sec_keycard",
+      "med_keycard",
+      "eng_keycard",
+      "ser_keycard",
+      "crypto_module_sec",
+      "crypto_module_cmd",
+      "crypto_module_med",
+      "crypto_module_eng",
+      "crypto_module_ser",
+      "common_chemical",
+      "common_medical"
+    ],
+    "pettyThief": [
+      "wine_yeast_red"
+    ],
+    "foodThief": [
+      "galaxy_blend",
+      "processed_milk",
+      "processed_meat",
+      "nutrifruit",
+      "processed_juice",
+      "bandage_item",
+      "module_extractor",
+      "water_pitcher",
+      "wine_bottle",
+      "wine_yeast",
+      "fillerweed_seed",
+      "kotton_seed",
+      "flux_agent",
+      "50ml_cylinder",
+      "mini_bottle",
+      "printer_plastic",
+      "kotton_fabric",
+      "cassette"
+    ],
+    "scavBlood": [
+      "blood_bag"
+    ],
+    "lower_level_gunsmith": [
+      "small_pistol_ammo",
+      "heavy_pistol_ammo"
+    ],
+    "lower_level_rare_merchant": [
+      "energy_credit_breeder",
+      "advanced_flux_agent",
+      "neuroactive_perfume",
+      "module_extractor_advanced",
+      "turbo_booster_adv"
+    ],
+    "rareLowerLevelChemist": [
+      "dream_dust",
+      "pink_injector",
+      "black_injector",
+      "fanta_pill"
+    ],
+    "secSurplusMerchant": [
+      "stock",
+      "short_stock",
+      "gl",
+      "bipod",
+      "mag_10mm_smg",
+      "mag_10mm_smg_high",
+      "mag_10mm_smg_box",
+      "heavy_pistol_ammo",
+      "heavy_pistol_ammo_p",
+      "mag_10mm",
+      "mag_10mm_high",
+      "mag_10mm_ext",
+      "grip",
+      "laser2",
+      "silencer2",
+      "heavy_pistol_ammo_nl",
+      "rds",
+      "laser",
+      "compensator",
+      "silencer",
+      "stun_gun",
+      "tazer",
+      "pink_injector"
+    ],
+    "brokeUpperLevel": [
+      "tazer",
+      "stun_gun",
+      "water_filter_adv",
+      "portable_water_purifier",
+      "energy_credit_breeder",
+      "blue_blood_bag"
+    ],
+    "upperLevelCharity": [
+      "galaxy_blend",
+      "tazer",
+      "phagimycin_pill",
+      "hemostatic_bandage_item"
+    ],
+    "lotteryRep": [
+      "lottery_ticket",
+      "lottery_info",
+      "scratcher"
+    ]
+  }
+}

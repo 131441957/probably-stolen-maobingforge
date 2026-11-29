@@ -1,0 +1,33 @@
+{
+  "reactions": [
+    {
+      "id": "mbf_demo_pulp",
+      "note": "演示一：矿物质 2000uL + 酸（矿物质的 0.2 倍，至少 500uL）60~90 度 -> 演示浆料（产率 0.6，其余变物理污染物）。普通加热板（99 度上限）就能跑。",
+      "inputs": [
+        { "liquid": "mineral", "min": 2000 },
+        { "liquid": "acid", "min": 500, "ratioOf": "mineral", "ratio": 0.2, "consume": true }
+      ],
+      "tempMin": 60,
+      "tempMax": 90,
+      "meltTempMin": -1,
+      "meltTempMax": -1,
+      "outLiquid": "mbf_demo_pulp",
+      "outYield": 0.6,
+      "waste": "physical_contaminant"
+    },
+    {
+      "id": "mbf_demo_extract",
+      "note": "演示二：演示浆料 2000uL 在 85~95 度浓缩 -> 演示萃取液（产率 0.4，其余回矿物质）。展示「两段链」，不做熔融阶段。",
+      "inputs": [
+        { "liquid": "mbf_demo_pulp", "min": 2000 }
+      ],
+      "tempMin": 85,
+      "tempMax": 95,
+      "meltTempMin": -1,
+      "meltTempMax": -1,
+      "outLiquid": "mbf_demo_extract",
+      "outYield": 0.4,
+      "waste": "mineral"
+    }
+  ]
+}

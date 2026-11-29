@@ -1,0 +1,42 @@
+把你的物品图放在这个文件夹里 / Put your item images in this folder
+================================================================
+
+【中文】
+支持格式：PNG、JPG / JPEG
+          推荐 PNG（能带透明背景）；JPG 会带白底，物品边缘会出现白框
+文件名：随便起，进游戏后由创作器挑选并自动复制成正式名字
+
+怎么用
+------
+1. 进游戏，按 F9 打开物品墙（或 设置 → MaoBingForge → 「打开创作器」）
+2. 点「＋ 新建物品」→ 填中文名 / 英文名（英文名必填，ID 由它生成）
+3. 切到「外观」页点「选种子图 / 主图」——从本文件夹里挑
+4. 回「基本」页定占格（宽 × 高）、价格、标签
+5. 保存；想立刻试就选中物品点「→ 背包」
+
+说明
+----
+· 创作器会把你选的图复制一份到 mod 自己的目录，原图可以删
+· 如果你把原图删了，创作器会同步删掉复制出来的那份
+· 卸载或更新模组时这个文件夹里的图可能被清理，原图请自己留备份
+
+【English】
+Formats: PNG, JPG / JPEG
+         PNG is recommended (keeps transparency). JPG has a white background, which shows
+         up as a white border around the item art.
+File names: anything. The forge copies the file you pick and renames it for you.
+
+How to use
+----------
+1. In game, press F9 to open the item wall (or Settings -> MaoBingForge -> "Open the forge")
+2. Click "+ New item" and fill in the Chinese / English name (English name is required -
+   the item id is generated from it)
+3. Switch to the "Art" tab and click "Pick image" - choose a file from this folder
+4. Back on "Basics", set the grid size (W x H), price and tags
+5. Save. To try it right away, select the item and click "-> Inventory"
+
+Notes
+-----
+* The forge copies your picked image into the mod folder; the original can be deleted
+* If you delete the original, the forge removes its copy as well
+* Reinstalling or updating the mod may clean this folder - keep your own backups

@@ -1,0 +1,18 @@
+# build output
+bin/
+obj/
+
+# IDE
+.vs/
+*.user
+
+# 本机/临时
+*.log
+
+# 打包产物（分发给别人的 zip）
+dist/
+*.zip
+
+# 内部文档：本地留存、不进仓库
+HANDOFF.md
+PLAN.md

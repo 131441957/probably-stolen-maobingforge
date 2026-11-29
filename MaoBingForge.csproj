@@ -1,0 +1,118 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    MaoBingForge（小毛病工坊）— 游戏内内容创作器
+    0.46D 模组工程模板：netstandard2.1 + 引用游戏自带 DLL（Private=false，绝不复制进模组文件夹）。
+  -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>MaoBingForge</AssemblyName>
+    <RootNamespace>MaoBingForge</RootNamespace>
+    <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
+    <Version>0.1.0</Version>
+    <NoWarn>CS0649;CS0414;CS0169</NoWarn>
+  </PropertyGroup>
+
+  <!-- 反编译参考代码、临时产物不进编译 -->
+  <ItemGroup>
+    <Compile Remove="docs\**" />
+    <Compile Remove="refs\**" />
+    <None Remove="docs\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Assembly-CSharp">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\Assembly-CSharp.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.CoreModule">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.CoreModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- CustomUIBuilder 的 BeginPanel/BeginRow 签名里带 TextAnchor -->
+    <Reference Include="UnityEngine.TextRenderingModule">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.TextRenderingModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Texture2D.LoadImage（加载玩家自己的 PNG） -->
+    <Reference Include="UnityEngine.ImageConversionModule">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.ImageConversionModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UI">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.UI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UIModule">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.UIModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- Input.GetKeyDown（快捷键轮询）在这个模块里 -->
+    <Reference Include="UnityEngine.InputLegacyModule">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.InputLegacyModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- 自定义磁带音乐：AudioClip / AudioType -->
+    <Reference Include="UnityEngine.AudioModule">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.AudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- 从文件读 ogg/wav/mp3：UnityWebRequestMultimedia -->
+    <Reference Include="UnityEngine.UnityWebRequestModule">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.UnityWebRequestModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="UnityEngine.UnityWebRequestAudioModule">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\UnityEngine.UnityWebRequestAudioModule.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <!-- JSON 解析：用游戏自带副本，不自行捆绑 -->
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony">
+      <HintPath>F:\steam\steamapps\common\Probably Stolen\Probably Stolen_Data\Managed\0Harmony.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <!-- 编译后装进 Mods\MaoBingForge\ -->
+  <Target Name="InstallToGameMods" AfterTargets="Build">
+    <PropertyGroup>
+      <ModTarget>F:\steam\steamapps\common\Probably Stolen\Mods\MaoBingForge</ModTarget>
+    </PropertyGroup>
+    <ItemGroup>
+      <ItemImageFiles Include="$(MSBuildProjectDirectory)\ItemImages\*.*" />
+      <TextureFiles Include="$(MSBuildProjectDirectory)\Textures\**\*.*" />
+      <LocFiles Include="$(MSBuildProjectDirectory)\Localization\**\*.*" />
+      <DataSeedFiles Include="$(MSBuildProjectDirectory)\DataSeed\*.*" />
+      <VanillaStockFiles Include="$(MSBuildProjectDirectory)\Data\vanilla_stock.json" />
+      <!-- 化学线的模板数据：我们自己的（不是玩家状态），重建时刷新 -->
+      <ChemDataFiles Include="$(MSBuildProjectDirectory)\Data\liquids_mbf.json;$(MSBuildProjectDirectory)\Data\reactions_mbf.json" />
+    </ItemGroup>
+    <MakeDir Directories="$(ModTarget)" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\manifest.xml" DestinationFolder="$(ModTarget)" SkipUnchangedFiles="true" />
+    <!-- 玩家物品图目录：只补说明文件，绝不覆盖玩家自己放的图 -->
+    <MakeDir Directories="$(ModTarget)\ItemImages" />
+    <Copy SourceFiles="@(ItemImageFiles)" DestinationFolder="$(ModTarget)\ItemImages" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(TextureFiles)" DestinationFiles="@(TextureFiles->'$(ModTarget)\Textures\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="@(LocFiles)" DestinationFiles="@(LocFiles->'$(ModTarget)\Localization\%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ModTarget)" SkipUnchangedFiles="false" />
+    <!-- 原版 NPC 带货表（静态生成，只读数据） -->
+    <MakeDir Directories="$(ModTarget)\Data" />
+    <Copy SourceFiles="@(VanillaStockFiles)" DestinationFolder="$(ModTarget)\Data" SkipUnchangedFiles="true" />
+    <!-- 化学模板数据：只在目标不存在时补（玩家在游戏里编辑过的规则不能被重建覆盖） -->
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Data\liquids_mbf.json" DestinationFolder="$(ModTarget)\Data"
+          Condition="!Exists('$(ModTarget)\Data\liquids_mbf.json')" />
+    <Copy SourceFiles="$(MSBuildProjectDirectory)\Data\reactions_mbf.json" DestinationFolder="$(ModTarget)\Data"
+          Condition="!Exists('$(ModTarget)\Data\reactions_mbf.json')" />
+    <Message Importance="high" Text="MaoBingForge 已安装到 $(ModTarget)" />
+  </Target>
+
+</Project>

@@ -1,0 +1,24 @@
+{
+  "liquids": [
+    {
+      "id": "mbf_demo_pulp",
+      "name": "演示浆料",
+      "nameEn": "Demo pulp",
+      "color": "b06ad0",
+      "lethality": 0,
+      "euphoria": 0.15,
+      "boil": 105,
+      "purifier": 0
+    },
+    {
+      "id": "mbf_demo_extract",
+      "name": "演示萃取液",
+      "nameEn": "Demo extract",
+      "color": "e0c060",
+      "lethality": 0,
+      "euphoria": 0.6,
+      "boil": 120,
+      "purifier": 0
+    }
+  ]
+}
