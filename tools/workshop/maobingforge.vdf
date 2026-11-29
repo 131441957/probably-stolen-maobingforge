@@ -7,5 +7,5 @@
     "visibility"       "0"
     "title"            "MaoBingForge 小毛病工坊"
     "description"      "在游戏内造物品：选图、定占格、填价格与标签，造出来的东西能卖、能进掉落、能打包分享；也能浏览并禁用原版或其他模组的物品。默认按 F9 打开创作器（可在本模组设置里改成其他按键）。     / Make items in-game: pick art, set grid size, price and tags; your items can be sold, added to loot tables and exported to share. You can also browse and disable vanilla / other mods' items. F9 opens the forge by default (remappable in this mod's settings)."
-    "changenote"       "Update 2026-11-29 17:57"
+    "changenote"       "Update 2026-11-29 18:57"
 }

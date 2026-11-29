@@ -284,6 +284,8 @@ namespace MaoBingForge
         static List<string> _sigOptions = new List<string>();
         static List<string> _sigValues = new List<string>();   // 与 _sigOptions 一一对应（index 0 = null）
 
+        static string _visibleSig;
+        static List<MbfRegistry.Entry> _visibleCache;
         internal static List<MbfRegistry.Entry> Visible = new List<MbfRegistry.Entry>();
         internal static readonly Queue<(string itemId, string elementId)> IconQueue = new Queue<(string, string)>();
 
@@ -306,6 +308,18 @@ namespace MaoBingForge
         }
 
         /// <summary>窗口当前是否打开（prefetch 与图标队列都要看这个，关掉就别干活）。</summary>
+        static bool _wasOpen;
+        internal static void EdgeCheck()
+        {
+            try
+            {
+                bool now = IsOpen;
+                if (_wasOpen && !now) OnClosed();
+                _wasOpen = now;
+            }
+            catch { }
+        }
+
         internal static bool IsOpen
         {
             get
@@ -327,15 +341,99 @@ namespace MaoBingForge
             AfterClose();
         }
 
+        /// <summary>不管窗口是被 F9、被 ✕ 还是被 ESC 关掉，最终都从这里收尾。</summary>
+        internal static void OnClosed()
+        {
+            if (_closedOnce) return;
+            _closedOnce = true;
+            AfterClose();
+        }
+
+        static bool _closedOnce;
+
         static void AfterClose()
         {
             try { MbfItems.ClearFittedSprites(); } catch { }
             try { MbfItems.ClearPreviewSprites(); } catch { }
             try { MbfItems.TrimIconCache(160); } catch { }
             _unloadAt = Time.frameCount + 2;      // 不在 UI 回调里做重活
+            DiagClose();
         }
 
         static int _unloadAt = -1;
+
+        // ── 掉帧诊断（临时）：关闭后 3 秒内采样 fps / GC 堆 / 窗口对象是否还活着 ──
+        static int _diagUntilFrame = -1;
+        static int _diagNextFrame = -1;
+        static int _diagSamples;
+
+        internal static void DiagClose()
+        {
+            _diagUntilFrame = Time.frameCount + 180;
+            _diagNextFrame = Time.frameCount + 10;
+            _diagSamples = 0;
+            string alive = "?";
+            try
+            {
+                var ui = CustomUIManager.Instance;
+                var w = ui != null ? ui.GetWindow(WindowId) : null;
+                alive = w == null ? "null" : ("exists:" + w.GetType().Name);
+            }
+            catch (Exception ex) { alive = "err:" + ex.Message; }
+            ModEntry.Log?.Log($"[MaoBingForge] diag close: window={alive} heap={GC.GetTotalMemory(false) / 1048576}MB");
+        }
+
+        static int _baseFrame0;
+        internal static void DiagBaseline()
+        {
+            try { _baseFrame0 = Time.frameCount; _baseTime0 = Time.realtimeSinceStartup; } catch { }
+        }
+
+        static float _baseTime0;
+        internal static void DiagBaseTick()
+        {
+            if (_baseFrame0 <= 0) return;
+            int n = Time.frameCount - _baseFrame0;
+            if (n < 120) return;
+            float s = Mathf.Max(0.001f, Time.realtimeSinceStartup - _baseTime0);
+            _baseFrame0 = 0;
+            bool focused = true; try { focused = Application.isFocused; } catch { }
+            ModEntry.Log?.Log($"[MaoBingForge] diag baseline: {n} frames = {n / s:0} fps | focused={focused}");
+        }
+
+        static long _diagHeap0;
+        static int _diagGc0;
+        static int _diagFrame0;
+        static float _diagTime0;
+
+        /// <summary>每帧调：统计 180 帧内的分配量与 GC 次数，用来区分「谁在分配」和「堆太大扫得慢」。</summary>
+        internal static void DiagTick()
+        {
+            if (_diagUntilFrame < 0) return;
+
+            if (_diagFrame0 == 0)
+            {
+                _diagFrame0 = Time.frameCount;
+                _diagHeap0 = GC.GetTotalMemory(false);
+                _diagGc0 = GC.CollectionCount(0);
+                _diagTime0 = Time.realtimeSinceStartup;
+                return;
+            }
+
+            int frames = Time.frameCount - _diagFrame0;
+            if (frames < 180) return;
+
+            float secs = Mathf.Max(0.001f, Time.realtimeSinceStartup - _diagTime0);
+            long alloc = GC.GetTotalMemory(false) - _diagHeap0;
+            int gc = GC.CollectionCount(0) - _diagGc0;
+            _diagUntilFrame = -1;
+            _diagFrame0 = 0;
+            bool focused = true;
+            try { focused = Application.isFocused; } catch { }
+            int tgt = -1; try { tgt = Application.targetFrameRate; } catch { }
+            int vs = -1; try { vs = QualitySettings.vSyncCount; } catch { }
+            ModEntry.Log?.Log($"[MaoBingForge] diag summary: {frames} frame(s) in {secs:0.00}s = {frames / secs:0} fps | focused={focused} targetFrameRate={tgt} vSync={vs} | alloc {alloc / 1024}KB | GC0 x{gc} | heap={GC.GetTotalMemory(false) / 1048576}MB");
+        }
 
         static int _pendingFrame = -1;
 
@@ -369,6 +467,9 @@ namespace MaoBingForge
                 ui.CloseWindow(WindowId);
                 IconQueue.Clear();
 
+                _closedOnce = false;            // 新一轮打开：允许再次收尾
+                DiagBaseline();
+                float _openT0 = Time.realtimeSinceStartup;
                 MbfItems.TryRegisterLazy();     // 自建物品还没注册成功就再试一次
 
                 var all = MbfRegistry.All;
@@ -439,9 +540,22 @@ namespace MaoBingForge
                 }
                 if (_sigFilter != null && !sset.Contains(_sigFilter)) _sigFilter = null;
 
-                Visible = new List<MbfRegistry.Entry>();
-                foreach (var e in all) if (Match(e)) Visible.Add(e);
 
+                // 筛选结果缓存：翻页/重开窗口时条件没变就别重跑 2392 次 Match（Match 会懒实例化物品）
+                string curSig = (_search ?? "") + "|" + _typeFilter + "|" + _catFilter + "|" +
+                                _sourceFilter + "|" + _sigFilter + "|" + (_onlyBanned ? 1 : 0) + "|" + all.Count;
+                if (curSig == _visibleSig && _visibleCache != null)
+                {
+                    Visible = _visibleCache;
+                    if (_page >= PageCount) _page = Mathf.Max(0, PageCount - 1);
+                }
+                else
+                {
+                    Visible = new List<MbfRegistry.Entry>();
+                    foreach (var e in all) if (Match(e)) Visible.Add(e);
+                    _visibleSig = curSig;
+                    _visibleCache = Visible;
+                }
                 var size = WindowSize();
                 // 布局按窗口算：详情栏固定 300（小窗时 250），其余给图标墙
                 float detailW = size.x < 1150f ? 250f : 300f;
@@ -690,7 +804,7 @@ namespace MaoBingForge
                     ModEntry.Log?.Log($"[MaoBingForge] layout: units={u.x}x{u.y} screen={Screen.width}x{Screen.height} want={size.x}x{size.y} got={got}");
                 }
                 catch { }
-                ModEntry.Log?.Log($"[MaoBingForge] wall: {Visible.Count} item(s), {IconQueue.Count} icon(s) queued");
+                ModEntry.Log?.Log($"[MaoBingForge] wall: {Visible.Count} item(s), {IconQueue.Count} icon(s) queued | open took {(Time.realtimeSinceStartup - _openT0) * 1000f:0}ms");
             }
             catch (Exception ex) { ModEntry.Log?.Warning("[MaoBingForge] open window failed: " + ex.Message); }
         }
@@ -837,6 +951,10 @@ namespace MaoBingForge
             {
                 // ⓪ 执行挂起的重建（按钮点击后延一帧，避免点击穿透）
                 MbfWindow.TickPending();
+                MbfWindow.DiagTick();
+                // 关闭边沿：UI 自带的 ✕ / ESC 不会走我们的 Toggle，这里兜住
+                MbfWindow.EdgeCheck();
+                MbfWindow.DiagBaseTick();
                 MbfItemForm.TickScrollRestore();   // 新建物品表单重建后把滚动条拨回原处
         MbfNpcHub.TickScrollRestore();     // 自定义 NPC 面板同理
         MbfText.Tick();                     // 翻译 csv 改了就重载（不用重启）
