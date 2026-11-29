@@ -78,9 +78,9 @@ dotnet build -c Release      # 需要 .NET SDK，引用游戏自带的 Managed D
 
 发布包可以这样核对（防篡改，也方便别人验你下到的是不是我发的）：
 
-- `v0.1.0` 的 `MaoBingForge.zip` SHA256：
-  `47FF833DE37376A759509568AEF9B94021BA26653926BADC8A051A5203EB0125`
-  （zip 每次重打包时间戳会变；内容一致性看包内 `MaoBingForge.dll` = `1447DC373AFAA3B9A564C97DD8240D92DB9EB4C37BE26F5928DC4A17B591E22A`）
+- `v0.1.1` 的 `MaoBingForge.zip` SHA256：
+  `FD573A21F6478A1F78E5FE65BE82CE70546473B7E94B596F5BEB8A3D78B2D339`
+  （zip 每次重打包时间戳会变；内容一致性看包内 `MaoBingForge.dll` = `725CDE715B4351E05049AB9F31DFEB5B9840681A0B7C46D3EE56EB2A83298584`）
 - VirusTotal（同一构建、0/66）：<https://www.virustotal.com/gui/file/69067dd246f91db7bfa67893242711ab4a76211e525f49a4d21b7cb7640a8e5e>
 - **扫描结果：0 / 66 引擎报毒**（2026-11-29，VirusTotal；`contains-pe` 只是指包里有个 .NET 程序集，属正常）
 - 包内只有：`manifest.xml`、`MaoBingForge.dll`、`LICENSE`、`NOTICE.md`、`preview.png` 与 `Data/`、`Localization/`、示例目录——
